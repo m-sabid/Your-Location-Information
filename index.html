@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Location Info</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 15px;
+      background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 0 15px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .location-card {
+      margin-bottom: 0;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+      color: #1e3a8a;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    h1 i {
+      color: #2563eb;
+    }
+
+    #location-info {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+    }
+
+    .info-row {
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-row:hover {
+      background: #f1f5f9;
+      transform: translateX(3px);
+    }
+
+    .info-content {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .info-row strong {
+      color: #2563eb;
+      width: 160px;
+      display: inline-block;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .info-row strong i {
+      margin-right: 8px;
+      width: 18px;
+      text-align: center;
+    }
+
+    .copy-button {
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1rem;
+    }
+
+    .copy-button:hover {
+      background: #e2e8f0;
+      color: #2563eb;
+    }
+
+    .copy-button.copied {
+      color: #059669;
+    }
+
+    .tooltip {
+      position: fixed;
+      background: #1e293b;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 1000;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+    }
+
+    .loading-container {
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .loading {
+      text-align: center;
+      color: #64748b;
+      font-size: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .loading-spinner {
+      width: 35px;
+      height: 35px;
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #2563eb;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+      font-weight: 500;
+      color: #1e3a8a;
+      font-size: 1rem;
+    }
+
+    .loading-subtext {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .error {
+      color: #dc2626;
+      text-align: center;
+      padding: 15px;
+      background: #fee2e2;
+      border-radius: 6px;
+      margin-top: 15px;
+    }
+
+    .refresh-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 15px auto 0;
+      padding: 8px 20px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      min-width: 160px;
+    }
+
+    .refresh-button:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .footer {
+      margin-top: 0;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    .footer h2 {
+      color: #1e3a8a;
+      font-size: 1.4rem;
+      margin: 0 0 20px 0;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .footer p {
+      margin: 15px 0;
+      line-height: 1.5;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .footer .highlight {
+      color: #2563eb;
+      font-weight: 500;
+    }
+
+    .footer .feature-list {
+      margin: 15px 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .footer .feature-list li {
+      margin: 8px 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      text-align: left;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .footer .feature-list li i {
+      color: #2563eb;
+      width: 20px;
+      font-size: 1.2rem;
+    }
+
+    .footer .note {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border-left: 3px solid #2563eb;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .footer .note i {
+      color: #2563eb;
+      margin-top: 3px;
+      font-size: 1.3rem;
+    }
+
+    .footer .note p {
+      margin: 0;
+      text-align: left;
+    }
+
+    /* Media Queries for Responsiveness */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 10px;
+        gap: 12px;
+      }
+
+      .card {
+        padding: 15px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+        margin-bottom: 15px;
+      }
+
+      .info-row {
+        padding: 8px;
+        margin-bottom: 6px;
+      }
+
+      .info-row strong {
+        width: 140px;
+        font-size: 0.9rem;
+      }
+
+      .footer {
+        padding: 15px;
+      }
+
+      .footer h2 {
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+      }
+
+      .footer p, .footer .feature-list li {
+        font-size: 0.95rem;
+      }
+
+      .footer .note {
+        padding: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 5px;
+        gap: 15px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+      }
+
+      .info-row {
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+
+      .info-row strong {
+        width: 140px;
+        font-size: 0.9rem;
+      }
+
+      .footer {
+        padding: 20px;
+      }
+
+      .footer h2 {
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+      }
+
+      .footer p, .footer .feature-list li {
+        font-size: 0.95rem;
+      }
+
+      .footer .note {
+        padding: 12px;
+      }
+
+      .refresh-button {
+        padding: 10px 20px;
+        font-size: 1rem;
+        min-width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card location-card">
+      <h1><i class="fas fa-map-marker-alt"></i> Your Location Information</h1>
+      <div id="location-info">
+        <div class="loading-container">
+          <div class="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Detecting your location...</div>
+            <div class="loading-subtext">Please wait while we fetch your location details</div>
+          </div>
+        </div>
+      </div>
+      <button class="refresh-button" onclick="detectUserLocation()">
+        <i class="fas fa-sync-alt"></i> Refresh Location
+      </button>
+    </div>
+
+    <div class="footer">
+      <h2><i class="fas fa-info-circle"></i> About This App</h2>
+      <p>This location information app provides detailed address data using your device's geolocation capabilities. It uses the <span class="highlight">LocationIQ API</span> to convert coordinates into human-readable addresses.</p>
+      
+      <p><span class="highlight">Key Features:</span></p>
+      <ul class="feature-list">
+        <li><i class="fas fa-crosshairs"></i> Real-time location detection with high accuracy</li>
+        <li><i class="fas fa-map"></i> Comprehensive address breakdown including street-level details</li>
+        <li><i class="fas fa-copy"></i> One-click copy functionality for all address components</li>
+        <li><i class="fas fa-sync"></i> Instant updates with the refresh button</li>
+        <li><i class="fas fa-shield-alt"></i> Secure and private - no data storage or tracking</li>
+      </ul>
+
+      <div class="note">
+        <i class="fas fa-exclamation-circle"></i>
+        <p><span class="highlight">Note:</span> Location access must be granted in your browser settings for the app to function properly. Your location data is processed locally and is not stored on any servers.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const locationDiv = document.getElementById("location-info");
+
+    function createCopyButton(text) {
+      const button = document.createElement('button');
+      button.className = 'copy-button';
+      button.innerHTML = `<i class="far fa-copy"></i>`;
+      
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          button.classList.add('copied');
+          button.innerHTML = `<i class="fas fa-check"></i>`;
+          
+          // Show tooltip
+          const tooltip = document.createElement('div');
+          tooltip.className = 'tooltip';
+          tooltip.textContent = 'Copied!';
+          document.body.appendChild(tooltip);
+          tooltip.classList.add('show');
+          
+          // Position tooltip
+          const rect = button.getBoundingClientRect();
+          const tooltipTop = Math.max(10, rect.top - 30);
+          tooltip.style.top = `${tooltipTop}px`;
+          tooltip.style.left = `${rect.left + (rect.width / 2)}px`;
+          
+          // Remove tooltip and reset button after 2 seconds
+          setTimeout(() => {
+            tooltip.remove();
+            button.classList.remove('copied');
+            button.innerHTML = `<i class="far fa-copy"></i>`;
+          }, 2000);
+        } catch (err) {
+          console.error('Failed to copy text: ', err);
+        }
+      });
+      
+      return button;
+    }
+
+    function displayLocationDetails(address, full) {
+      function getRoadInfo() {
+        const roadOptions = [
+          address.road,
+          address.neighbourhood,
+          address.residential,
+          address.locality,
+          address.city_block,
+          address.hamlet,
+          address.suburb,
+          address.village,
+          address.town
+        ];
+        return roadOptions.find(option => option && option.trim() !== '') || 'Not available';
+      }
+
+      const fields = [
+        { label: 'Country', value: address.country || "Not available", icon: 'fa-globe' },
+        { label: 'State / Division', value: address.state || "Not available", icon: 'fa-map' },
+        { label: 'District / City', value: address.county || address.city || address.state_district || "Not available", icon: 'fa-city' },
+        { label: 'Area / Thana', value: address.suburb || address.village || address.town || address.hamlet || "Not available", icon: 'fa-building' },
+        { label: 'Road', value: getRoadInfo(), icon: 'fa-road' },
+        { label: 'Postcode', value: address.postcode || "Not available", icon: 'fa-mail-bulk' },
+        { label: 'Full Address', value: full || "Not available", icon: 'fa-map-marked-alt' }
+      ];
+
+      locationDiv.innerHTML = fields.map(field => `
+        <div class="info-row">
+          <div class="info-content">
+            <strong><i class="fas ${field.icon}"></i>${field.label}:</strong> ${field.value}
+          </div>
+        </div>
+      `).join('');
+
+      // Add copy buttons to each row
+      const rows = locationDiv.querySelectorAll('.info-row');
+      rows.forEach((row, index) => {
+        const copyButton = createCopyButton(fields[index].value);
+        row.appendChild(copyButton);
+      });
+    }
+
+    function showError(message) {
+      locationDiv.innerHTML = `
+        <div class="loading-container">
+          <div class="error">
+            <i class="fas fa-exclamation-circle" style="font-size: 2rem; color: #dc2626; margin-bottom: 15px;"></i>
+            <strong>Error:</strong> ${message}
+          </div>
+        </div>
+      `;
+    }
+
+    function showLoading() {
+      locationDiv.innerHTML = `
+        <div class="loading-container">
+          <div class="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Detecting your location...</div>
+            <div class="loading-subtext">Please wait while we fetch your location details</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function detectUserLocation() {
+      if (!navigator.geolocation) {
+        showError("Geolocation is not supported by your browser.");
+        return;
+      }
+
+      showLoading();
+
+      navigator.geolocation.getCurrentPosition(async position => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const res = await fetch(`https://us1.locationiq.com/v1/reverse?key=pk.99ee9cf6d148e0d72af85847ffa2973f&lat=${latitude}&lon=${longitude}&format=json`);
+          if (!res.ok) {
+            throw new Error('Failed to fetch location data');
+          }
+          const data = await res.json();
+          const address = data.address || {};
+          displayLocationDetails(address, data.display_name);
+        } catch (error) {
+          console.error("Error fetching location info:", error);
+          showError("Failed to get location details. Please try again later.");
+        }
+      }, err => {
+        console.error("Geolocation error:", err);
+        showError("Location access denied or unavailable. Please enable location services and try again.");
+      });
+    }
+
+    // Start detection on load
+    detectUserLocation();
+  </script>
+</body>
+</html>
